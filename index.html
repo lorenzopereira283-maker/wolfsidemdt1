@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WolfSideRP — MDT</title>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCFVyb88UoH6VFUMJ_xdNmcjYj9CkDmVAs",
+  authDomain: "wolfside-mdt.firebaseapp.com",
+  databaseURL: "https://wolfside-mdt-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "wolfside-mdt",
+  storageBucket: "wolfside-mdt.firebasestorage.app",
+  messagingSenderId: "179779743423",
+  appId: "1:179779743423:web:9b20ed485757c35a61e00a",
+  measurementId: "G-MX6GYZ2DWT"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const auth = firebase.auth();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a12;--bg2:#0f0f1e;--card:#13132a;--card2:#1a1a35;
+  --acc:#7c3aed;--acc2:#9d5cf6;--accg:rgba(124,58,237,.4);
+  --red:#dc2626;--green:#16a34a;--yellow:#ca8a04;--blue:#2563eb;
+  --txt:#e2e8f0;--muted:#6b7280;--bdr:rgba(124,58,237,.25);
+  --sw:220px;
+}
+/* ══ MODO CLARO ══ */
+body.light-mode{
+  --bg:#f0f0f8;--bg2:#e8e8f5;--card:#ffffff;--card2:#f5f5fc;
+  --txt:#1a1a2e;--muted:#555577;--bdr:rgba(124,58,237,.2);
+}
+body.light-mode #bg-canvas{opacity:.08;}
+body.light-mode .sidebar{background:#ffffff;border-right:1px solid rgba(124,58,237,.12);}
+body.light-mode .sb-brand .lw{color:#1a1a2e;}
+body.light-mode .ni{color:#444466;}
+body.light-mode .ni:hover,body.light-mode .ni.active{background:rgba(124,58,237,.1);color:#7c3aed;}
+body.light-mode .card{box-shadow:0 2px 16px rgba(0,0,0,.07);}
+body.light-mode th{background:#7c3aed!important;color:#fff!important;}
+body.light-mode tr:nth-child(even){background:rgba(124,58,237,.04);}
+body.light-mode input,body.light-mode textarea,body.light-mode select{
+  background:#e8e8f5!important;color:#1a1a2e!important;border-color:rgba(124,58,237,.25)!important;
+}
+body.light-mode .login-box{background:#ffffff;box-shadow:0 8px 40px rgba(124,58,237,.15);}
+body.light-mode .sb-user{background:rgba(124,58,237,.05);border-top:1px solid rgba(124,58,237,.1);}
+body.light-mode .pbox{background:#f5f5fc;border-color:rgba(124,58,237,.2);}
+body.light-mode .acc-h{background:#f0f0f8;}
+/* ══ TOGGLE BTN ══ */
+#theme-toggle{cursor:pointer;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--txt);display:flex;}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* ══ LOGIN ══ */
+#login-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#1a0a3a,#0a0a12 70%);}
+.login-box{background:linear-gradient(135deg,#13132a,#0f0f1e);border:1px solid var(--bdr);border-radius:16px;padding:48px 40px;width:420px;box-shadow:0 0 60px rgba(124,58,237,.3);text-align:center;}
+.login-logo{font-family:'Orbitron',monospace;font-size:2.2rem;font-weight:900;letter-spacing:4px;margin-bottom:4px;}
+.lw{color:#fff;}.ls{color:var(--acc2);}.lr{color:var(--red);}
+.login-sub{color:var(--muted);font-size:.85rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:32px;}
+.lf{margin-bottom:14px;text-align:left;}
+.lf label{display:block;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--acc2);margin-bottom:5px;}
+.lf input{width:100%;padding:11px 14px;background:rgba(124,58,237,.08);border:1px solid var(--bdr);border-radius:8px;color:var(--txt);font-family:'Rajdhani',sans-serif;font-size:1rem;outline:none;transition:.2s;}
+.lf input:focus{border-color:var(--acc2);box-shadow:0 0 10px rgba(124,58,237,.3);}
+.btn-lg{width:100%;padding:12px;margin-top:6px;background:linear-gradient(135deg,var(--acc),#5b21b6);border:none;border-radius:8px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.2s;box-shadow:0 4px 20px rgba(124,58,237,.4);}
+.btn-lg:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(124,58,237,.6);}
+.btn-gs{width:100%;padding:10px;margin-top:8px;background:transparent;border:1px solid var(--muted);border-radius:8px;color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:.88rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:.2s;}
+.btn-gs:hover{border-color:var(--txt);color:var(--txt);}
+#lerr{color:#f87171;font-size:.82rem;margin-top:8px;display:none;}
+
+/* ══ APP ══ */
+#app{display:none;flex:1;height:100vh;position:relative;z-index:1;}
+
+/* ══ SIDEBAR ══ */
+#sidebar{width:var(--sw);min-width:var(--sw);background:linear-gradient(180deg,#0d0d24,#0a0a1c);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;z-index:10;}
+#sidebar::-webkit-scrollbar{width:3px;}
+#sidebar::-webkit-scrollbar-thumb{background:var(--acc);}
+.sb-logo{padding:18px 14px 10px;border-bottom:1px solid var(--bdr);}
+.sb-brand{font-family:'Orbitron',monospace;font-size:1rem;font-weight:900;letter-spacing:2px;}
+.sb-brand .bw{color:#fff;}.sb-brand .bs{color:var(--acc2);}.sb-brand .br{color:var(--red);}
+.sb-mdt{font-size:.6rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:2px;}
+.sb-online{display:flex;align-items:center;gap:6px;font-size:.68rem;color:#4ade80;margin-top:6px;}
+.pulse{width:7px;height:7px;background:#4ade80;border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.6);}50%{box-shadow:0 0 0 5px transparent;}}
+.sb-clock{font-family:'Orbitron',monospace;font-size:.75rem;color:var(--acc2);padding:6px 14px 0;letter-spacing:2px;}
+.discord-btn{margin:10px;padding:9px 12px;background:rgba(88,101,242,.12);border:1px solid rgba(88,101,242,.3);border-radius:8px;display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600;color:#7289da;cursor:pointer;text-decoration:none;transition:.2s;}
+.discord-btn:hover{background:rgba(88,101,242,.28);}
+.sb-sec{padding:8px 10px 3px;font-size:.58rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 13px;margin:1px 5px;border-radius:8px;font-size:.86rem;font-weight:600;cursor:pointer;transition:.15s;color:var(--muted);text-decoration:none;letter-spacing:.5px;}
+.ni:hover{background:rgba(124,58,237,.12);color:var(--txt);}
+.ni.active{background:rgba(124,58,237,.22);color:var(--acc2);border-left:3px solid var(--acc);}
+.sb-foot{margin-top:auto;padding:12px;border-top:1px solid var(--bdr);}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#5b21b6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;}
+.un{font-size:.83rem;font-weight:700;}
+.ur{font-size:.62rem;letter-spacing:1px;text-transform:uppercase;}
+.ra{color:#f59e0b;}.rs{color:var(--acc2);}.rg{color:var(--muted);}
+.sb-btns{display:flex;gap:6px;}
+.ib{flex:1;padding:6px;background:rgba(124,58,237,.1);border:1px solid var(--bdr);border-radius:6px;color:var(--muted);cursor:pointer;font-size:.8rem;transition:.15s;text-align:center;font-family:'Rajdhani',sans-serif;}
+.ib:hover{background:rgba(124,58,237,.25);color:var(--txt);}
+.ib.dng:hover{background:rgba(220,38,38,.2);border-color:rgba(220,38,38,.4);color:#f87171;}
+
+/* ══ MAIN ══ */
+#main{flex:1;overflow-y:auto;padding:26px 30px;background:transparent;}
+#main::-webkit-scrollbar{width:4px;}
+#main::-webkit-scrollbar-thumb{background:var(--acc);}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.ptitle{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:700;text-transform:uppercase;letter-spacing:3px;border-bottom:3px solid var(--acc);padding-bottom:8px;margin-bottom:22px;display:inline-block;}
+
+/* ══ CARDS ══ */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:18px;margin-bottom:14px;}
+.ch{font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--acc2);margin-bottom:10px;font-weight:700;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.nc{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:26px 18px;text-align:center;cursor:pointer;transition:.2s;}
+.nc:hover{background:var(--card2);border-color:var(--acc);transform:translateY(-3px);box-shadow:0 8px 24px rgba(124,58,237,.25);}
+.nc-icon{font-size:2rem;margin-bottom:8px;}
+.nc-title{font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--acc2);}
+
+/* ══ STATS ══ */
+.stat{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:14px;text-align:center;}
+.sn{font-family:'Orbitron',monospace;font-size:1.7rem;font-weight:700;color:var(--acc2);}
+.sl{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:3px;}
+
+/* ══ TABLES ══ */
+table{width:100%;border-collapse:collapse;font-size:.88rem;}
+thead tr{background:#3b0764;}
+th{padding:10px 13px;text-align:left;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:#c4b5fd;font-weight:700;}
+tbody tr{border-bottom:1px solid rgba(124,58,237,.1);}
+tbody tr:nth-child(even){background:rgba(124,58,237,.04);}
+tbody tr:hover{background:rgba(124,58,237,.09);}
+td{padding:9px 13px;vertical-align:middle;}
+.tdel{background:rgba(220,38,38,.13);border:1px solid rgba(220,38,38,.3);border-radius:6px;padding:5px 10px;color:#f87171;cursor:pointer;font-size:.82rem;transition:.15s;font-family:'Rajdhani',sans-serif;}
+.tdel:hover{background:rgba(220,38,38,.32);}
+
+/* ══ BUTTONS ══ */
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.86rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:.2s;}
+.bp{background:linear-gradient(135deg,var(--acc),#5b21b6);color:#fff;box-shadow:0 3px 12px rgba(124,58,237,.4);}
+.bp:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(124,58,237,.6);}
+.bd{background:rgba(220,38,38,.14);border:1px solid rgba(220,38,38,.4);color:#f87171;}
+.bd:hover{background:rgba(220,38,38,.28);}
+.bo{background:transparent;border:1px solid var(--bdr);color:var(--muted);}
+.bo:hover{border-color:var(--acc2);color:var(--txt);}
+.bg{background:rgba(22,163,74,.13);border:1px solid rgba(22,163,74,.4);color:#4ade80;}
+.bg:hover{background:rgba(22,163,74,.28);}
+
+/* ══ TABS ══ */
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+.tab{padding:8px 18px;border-radius:8px;border:1px solid var(--bdr);background:transparent;color:var(--muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.83rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:.15s;}
+.tg{border-color:#16a34a;color:#4ade80;background:rgba(22,163,74,.1);}
+.ty{border-color:#ca8a04;color:#fbbf24;background:rgba(202,138,4,.1);}
+.tr{border-color:#dc2626;color:#f87171;background:rgba(220,38,38,.1);}
+.tb{border-color:#2563eb;color:#60a5fa;background:rgba(37,99,235,.1);}
+.tab:not(.tg):not(.ty):not(.tr):not(.tb):hover{border-color:var(--acc2);color:var(--txt);}
+.tcon{display:none;}
+.tcon.active{display:block;}
+
+/* ══ ACCORDION ══ */
+.acc{margin-bottom:7px;border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
+.ach{padding:12px 15px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:var(--card);transition:.15s;font-weight:700;font-size:.93rem;}
+.ach:hover{background:var(--card2);}
+.aar{transition:.3s;font-size:.65rem;color:var(--muted);}
+.acc.open .aar{transform:rotate(180deg);}
+.acb{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+.acc.open .acb{max-height:700px;}
+.aci{padding:15px;background:rgba(124,58,237,.04);border-top:1px solid var(--bdr);}
+.rrow{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;font-size:.86rem;line-height:1.5;}
+.parts{margin-top:11px;padding:11px;background:rgba(124,58,237,.07);border-radius:8px;border:1px solid rgba(124,58,237,.2);}
+.prow{display:flex;justify-content:space-between;font-size:.83rem;padding:3px 0;border-bottom:1px solid rgba(124,58,237,.1);}
+.prow:last-child{border:none;}
+.pv{color:var(--acc2);font-weight:700;}
+
+/* ══ REGISTO ══ */
+textarea.ap{width:100%;height:110px;padding:11px;background:rgba(124,58,237,.05);border:1px solid var(--bdr);border-radius:8px;color:var(--txt);font-family:'Rajdhani',sans-serif;font-size:.9rem;resize:vertical;outline:none;transition:.2s;}
+textarea.ap:focus{border-color:var(--acc2);box-shadow:0 0 8px rgba(124,58,237,.2);}
+.cbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.cbl{display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 14px;border-radius:8px;border:1px solid var(--bdr);font-size:.8rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:.15s;color:var(--muted);}
+.cbl input{display:none;}
+.cbl:has(input:checked){border-color:var(--acc2);color:var(--acc2);background:rgba(124,58,237,.14);}
+.pbox{background:rgba(124,58,237,.05);border:1px solid rgba(124,58,237,.2);border-radius:8px;padding:11px;margin:8px 0;display:none;}
+.pbox.vis{display:block;}
+.prow2{display:flex;gap:14px;flex-wrap:wrap;}
+.pk{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:1px;}
+.pv2{color:var(--acc2);font-weight:700;}
+.arow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--bdr);margin-top:14px;}
+.genbox{background:rgba(0,0,0,.3);border:1px solid var(--bdr);border-radius:8px;padding:13px;font-family:monospace;font-size:.82rem;white-space:pre-wrap;color:#a5f3fc;line-height:1.7;min-height:60px;display:none;margin-top:10px;}
+.genbox.show{display:block;}
+
+/* ══ CALC ══ */
+.calc-wrap{max-width:460px;margin:0 auto;}
+.calc-disp{text-align:center;padding:26px;background:rgba(124,58,237,.07);border-radius:12px;margin-bottom:18px;border:1px solid rgba(124,58,237,.2);}
+.cv{font-family:'Orbitron',monospace;font-size:2.6rem;font-weight:700;color:#4ade80;transition:.3s;}
+.cl{font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.cprog{height:6px;background:rgba(124,58,237,.18);border-radius:3px;margin:10px 0 5px;overflow:hidden;}
+.cpbar{height:100%;background:linear-gradient(90deg,var(--acc),#4ade80);border-radius:3px;transition:.4s;}
+.cnote{font-size:.72rem;color:var(--muted);}
+.nw{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.nb{width:42px;height:42px;border-radius:8px;border:1px solid var(--bdr);background:var(--card);color:var(--txt);font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.nb:hover{border-color:var(--acc2);color:var(--acc2);}
+.ni2{flex:1;padding:10px;text-align:center;background:var(--card);border:1px solid var(--bdr);border-radius:8px;color:var(--txt);font-family:'Orbitron',monospace;font-size:1.3rem;outline:none;}
+.ni2:focus{border-color:var(--acc2);}
+.cwarn{background:rgba(220,38,38,.09);border:1px solid rgba(220,38,38,.3);border-radius:8px;padding:9px 13px;font-size:.83rem;color:#fca5a5;display:none;}
+.cwarn.show{display:block;}
+
+/* ══ HIERARQUIA ══ */
+.ht th{background:#3b1f00;color:#fbbf24;letter-spacing:2px;text-align:center;}
+.ht td{text-align:center;padding:7px 10px;border:1px solid rgba(202,138,4,.1);}
+.ht tbody tr:nth-child(odd){background:rgba(202,138,4,.04);}
+.ht tbody tr:nth-child(even){background:rgba(202,138,4,.08);}
+
+/* ══ RADIO ══ */
+.rrow2{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-radius:8px;margin-bottom:7px;background:var(--card);border:1px solid var(--bdr);}
+.rfreq{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--acc2);}
+.cbtn{padding:5px 12px;background:rgba(124,58,237,.13);border:1px solid rgba(124,58,237,.3);border-radius:6px;color:var(--acc2);cursor:pointer;font-size:.72rem;transition:.15s;font-weight:700;letter-spacing:1px;}
+.cbtn:hover{background:rgba(124,58,237,.28);}
+
+/* ══ AVISOS ══ */
+.aviso-c{min-height:110px;padding:13px;background:rgba(124,58,237,.05);border:1px solid rgba(124,58,237,.18);border-radius:8px;white-space:pre-wrap;line-height:1.7;font-size:.9rem;}
+.aviso-e{width:100%;min-height:130px;padding:11px;background:rgba(124,58,237,.05);border:1px solid var(--acc2);border-radius:8px;color:var(--txt);font-family:'Rajdhani',sans-serif;font-size:.9rem;resize:vertical;outline:none;display:none;}
+
+/* ══ ALERTAS ══ */
+.alert-banner{background:linear-gradient(135deg,rgba(220,38,38,.15),rgba(220,38,38,.05));border:1px solid rgba(220,38,38,.4);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;animation:fadeIn .3s;}
+.alert-banner .ab-icon{font-size:1.2rem;flex-shrink:0;}
+.alert-banner .ab-txt{flex:1;font-size:.88rem;line-height:1.5;}
+.alert-banner .ab-time{font-size:.7rem;color:var(--muted);}
+.alert-banner .ab-close{cursor:pointer;color:var(--muted);padding:2px 6px;border-radius:4px;}
+.alert-banner .ab-close:hover{color:#f87171;}
+
+/* ══ NOTES ══ */
+.note-card{background:rgba(202,138,4,.06);border:1px solid rgba(202,138,4,.25);border-radius:10px;padding:14px;margin-bottom:10px;position:relative;}
+.note-card .nd{font-size:.7rem;color:var(--muted);margin-bottom:5px;letter-spacing:1px;}
+.note-card .nt{font-size:.88rem;line-height:1.6;white-space:pre-wrap;}
+.note-del{position:absolute;top:8px;right:10px;cursor:pointer;color:var(--muted);font-size:.8rem;}
+.note-del:hover{color:#f87171;}
+
+/* ══ STATS CHART ══ */
+.chart-bar-wrap{display:flex;flex-direction:column;gap:6px;}
+.cbar-row{display:flex;align-items:center;gap:10px;font-size:.82rem;}
+.cbar-label{width:90px;text-align:right;color:var(--muted);font-size:.75rem;flex-shrink:0;}
+.cbar-track{flex:1;height:22px;background:rgba(124,58,237,.08);border-radius:4px;overflow:hidden;}
+.cbar-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;transition:.6s;display:flex;align-items:center;padding-left:6px;font-size:.72rem;font-weight:700;color:#fff;}
+.cbar-val{width:30px;text-align:right;color:var(--acc2);font-weight:700;font-size:.8rem;}
+
+/* ══ TEMA ══ */
+body.tema-blue{--acc:#1d4ed8;--acc2:#3b82f6;--accg:rgba(29,78,216,.4);}
+body.tema-red{--acc:#991b1b;--acc2:#ef4444;--accg:rgba(153,27,27,.4);}
+body.tema-green{--acc:#065f46;--acc2:#10b981;--accg:rgba(6,95,70,.4);}
+
+@media print{
+  body > *:not(#print-overlay){display:none!important;}
+  #print-overlay{position:static!important;background:#fff!important;color:#000!important;padding:16px!important;}
+  #print-overlay button{display:none!important;}
+  #print-overlay table th{background:#7c3aed!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+#cmodal{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;}
+.cbox{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:26px 30px;max-width:340px;width:90%;text-align:center;box-shadow:0 0 40px rgba(124,58,237,.3);}
+.cmsg{font-size:.95rem;margin-bottom:18px;line-height:1.5;}
+.cbtns{display:flex;gap:10px;justify-content:center;}
+
+/* ══ ADMIN ══ */
+#amodal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;}
+#amodal.open{display:flex;}
+.abox{background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;width:min(680px,95vw);max-height:84vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 60px rgba(124,58,237,.3);}
+.ahdr{padding:16px 20px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,rgba(124,58,237,.1),transparent);}
+.atitle{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;letter-spacing:2px;color:var(--acc2);}
+.aclose{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;}
+.atabs{display:flex;border-bottom:1px solid var(--bdr);background:var(--bg);}
+.atab{padding:11px 16px;font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:.15s;}
+.atab.active{color:var(--acc2);border-bottom-color:var(--acc);}
+.abody{padding:18px;overflow-y:auto;flex:1;}
+.abody::-webkit-scrollbar{width:3px;}
+.abody::-webkit-scrollbar-thumb{background:var(--acc);}
+.ff{margin-bottom:12px;}
+.ff label{display:block;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--acc2);margin-bottom:4px;}
+.ff input,.ff select,.ff textarea{width:100%;padding:9px 11px;background:rgba(124,58,237,.05);border:1px solid var(--bdr);border-radius:7px;color:var(--txt);font-family:'Rajdhani',sans-serif;font-size:.88rem;outline:none;}
+.ff input:focus,.ff select:focus{border-color:var(--acc2);}
+.uli{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;border-radius:8px;background:var(--card);border:1px solid var(--bdr);margin-bottom:7px;}
+.bdg{padding:3px 9px;border-radius:4px;font-size:.63rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.ba{background:rgba(245,158,11,.13);color:#fbbf24;border:1px solid rgba(245,158,11,.3);}
+.bs2{background:rgba(124,58,237,.13);color:#c4b5fd;border:1px solid rgba(124,58,237,.3);}
+.bg2{background:rgba(107,114,128,.13);color:#9ca3af;border:1px solid rgba(107,114,128,.3);}
+.bban{background:rgba(220,38,38,.13);color:#f87171;border:1px solid rgba(220,38,38,.3);}
+
+/* ══ TOAST ══ */
+#tcon{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:7px;}
+.toast{padding:11px 18px;border-radius:8px;font-size:.83rem;font-weight:600;animation:tIn .3s ease;min-width:200px;}
+@keyframes tIn{from{opacity:0;transform:translateX(18px);}to{opacity:1;}}
+.ts{background:#052e16;border:1px solid #16a34a;color:#4ade80;}
+.te{background:#1a0000;border:1px solid #dc2626;color:#f87171;}
+.ti{background:#0f0f2e;border:1px solid var(--acc);color:#c4b5fd;}
+
+/* ══ BANNER ══ */
+.banner{background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(91,33,182,.08));border:1px solid var(--bdr);border-radius:14px;padding:26px 30px;margin-bottom:22px;position:relative;overflow:hidden;}
+.banner::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(124,58,237,.25),transparent 70%);}
+.btitle{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;letter-spacing:4px;}
+.bsub{color:var(--muted);font-size:.82rem;letter-spacing:2px;margin-top:5px;}
+
+/* ══ RULES ══ */
+.rsec{margin-bottom:18px;}
+.rsec-title{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--acc2);font-weight:700;padding-bottom:7px;border-bottom:1px solid var(--bdr);margin-bottom:10px;}
+.ritem{padding:7px 0;border-bottom:1px solid rgba(124,58,237,.07);font-size:.88rem;line-height:1.6;}
+
+/* ══ CMD DP ══ */
+.cmd-r{display:flex;align-items:flex-start;gap:11px;padding:11px;border-radius:8px;background:var(--card);border:1px solid var(--bdr);margin-bottom:7px;}
+
+/* ══ HAMBURGUER ══ */
+#ham{display:none;position:fixed;top:12px;left:12px;z-index:50;width:38px;height:38px;background:var(--card);border:1px solid var(--bdr);border-radius:8px;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;}
+@media(max-width:768px){
+  #sidebar{position:fixed;left:-100%;transition:.3s;z-index:100;height:100%;}
+  #sidebar.open{left:0;}
+  #main{padding:14px;}
+  .g4{grid-template-columns:repeat(2,1fr);}
+  .g3{grid-template-columns:1fr;}
+  #ham{display:flex;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo"><span class="lw">WOLF</span><span class="ls">SIDE</span><span class="lr">RP</span></div>
+    <div class="login-sub">MDT — Mobile Data Terminal</div>
+    <div class="lf"><label>Email</label><input type="email" id="lemail" placeholder="email@wolf.rp" autocomplete="username"></div>
+    <div class="lf"><label>Password</label><input type="password" id="lpass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn-lg" onclick="doLogin()">🔐 Entrar</button>
+    <button class="btn-gs" onclick="guestLogin()">👁️ Visitar como Convidado</button>
+    <div id="lerr"></div>
+  </div>
+</div>
+
+<!-- ECRÃ DE NOME (aparece após login se nome não guardado) -->
+<div id="name-screen" style="display:none;position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
+  <div style="background:#13131f;border:1px solid #7c3aed;border-radius:20px;padding:44px 40px;max-width:420px;width:90%;text-align:center;box-shadow:0 0 60px rgba(124,58,237,.35);">
+    <div style="font-size:2.2rem;margin-bottom:10px;">🐺</div>
+    <div style="font-family:monospace;font-size:1.5rem;font-weight:900;letter-spacing:2px;margin-bottom:6px;">
+      <span style="color:#fff">WOLF</span><span style="color:#9d5cf6">SIDE</span><span style="color:#dc2626">RP</span>
+    </div>
+    <div style="color:#9d5cf6;font-size:.85rem;letter-spacing:3px;margin-bottom:28px;">IDENTIFICAÇÃO DE AGENTE</div>
+    <div style="color:#e2e8f0;font-size:1.15rem;font-weight:600;margin-bottom:6px;">Como lhe podemos chamar?</div>
+    <div style="color:#6b7280;font-size:.85rem;margin-bottom:22px;">Este nome será exibido no MDT durante a sessão.</div>
+    <input id="name-input" type="text" placeholder="Ex: Agente Silva, Cmd. Rodrigues..." maxlength="32"
+      style="width:100%;background:#1e1e2e;border:1px solid #7c3aed;border-radius:10px;padding:13px 16px;color:#e2e8f0;font-size:1rem;outline:none;text-align:center;letter-spacing:.5px;box-sizing:border-box;margin-bottom:18px;"
+      onkeydown="if(event.key==='Enter')confirmName()">
+    <button onclick="confirmName()"
+      style="width:100%;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:none;padding:13px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:opacity .2s;"
+      onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+      ✅ Confirmar e Entrar
+    </button>
+  </div>
+</div>
+
+<div id="ham" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</div>
+
+<!-- APP -->
+<div id="app" style="display:none;flex:1;height:100vh;">
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-brand"><span class="bw">WOLF</span><span class="bs">SIDE</span><span class="br">RP</span></div>
+    <div class="sb-mdt">MDT — v4.0</div>
+    <div class="sb-online"><span class="pulse"></span> Online</div>
+  </div>
+  <div class="sb-clock" id="sb-clock">00:00:00</div>
+  <a href="https://discord.gg/5sgxMMeQR" target="_blank" class="discord-btn">
+    <svg width="15" height="15" viewBox="0 0 127.14 96.36" fill="#7289da"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/></svg>
+    Comunidade Discord
+  </a>
+
+  <div class="sb-sec">Início</div>
+  <div class="ni active" onclick="go('dashboard')"><span>📊</span> Dashboard</div>
+
+  <div class="sb-sec">Regras</div>
+  <div class="ni" onclick="go('regras')"><span>📋</span> Regras Gerais</div>
+
+  <div class="sb-sec">Operacional</div>
+  <div class="ni" onclick="go('mapa')"><span>🗺️</span> Mapa de Assaltos</div>
+  <div class="ni" onclick="go('registo')"><span>📝</span> Registo de Ações</div>
+
+  <div class="sb-sec">Calculadoras</div>
+  <div class="ni" onclick="go('acoes')"><span>⚡</span> Ações & Calc.</div>
+  <div class="ni" onclick="go('sequestros')"><span>🔗</span> Sequestros</div>
+
+  <div class="sb-sec">Polícia</div>
+  <div class="ni" onclick="go('avisos')"><span>📢</span> Avisos Polícia</div>
+  <div class="ni" onclick="go('alertas')"><span>🚨</span> Alertas</div>
+  <div class="ni" onclick="go('notas')"><span>📌</span> Notas Rápidas</div>
+  <div class="ni" onclick="go('comandos')"><span>🛠️</span> Comandos E.DP</div>
+  <div class="ni" onclick="go('radio')"><span>📻</span> Rádio</div>
+  <div class="ni" onclick="go('hierarquia')"><span>👮</span> Hierarquia</div>
+  <div class="ni" onclick="go('stats')"><span>📈</span> Estatísticas</div>
+
+  <div class="ni" id="admin-ni" style="display:none;margin-top:4px;border:1px solid rgba(245,158,11,.25);" onclick="openAdmin()"><span>⚙️</span> Painel Admin</div>
+
+  <div class="sb-foot">
+    <div style="font-size:.58rem;letter-spacing:2px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Tema</div>
+    <div style="display:flex;gap:5px;margin-bottom:10px;">
+      <button onclick="setTema('')" style="flex:1;padding:5px;border-radius:5px;background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);cursor:pointer;font-size:.7rem;color:#c4b5fd;">Roxo</button>
+      <button onclick="setTema('tema-blue')" style="flex:1;padding:5px;border-radius:5px;background:rgba(29,78,216,.2);border:1px solid rgba(29,78,216,.4);cursor:pointer;font-size:.7rem;color:#60a5fa;">Azul</button>
+      <button onclick="setTema('tema-red')" style="flex:1;padding:5px;border-radius:5px;background:rgba(153,27,27,.2);border:1px solid rgba(153,27,27,.4);cursor:pointer;font-size:.7rem;color:#f87171;">Vermelho</button>
+      <button onclick="setTema('tema-green')" style="flex:1;padding:5px;border-radius:5px;background:rgba(6,95,70,.2);border:1px solid rgba(6,95,70,.4);cursor:pointer;font-size:.7rem;color:#10b981;">Verde</button>
+    </div>
+    <div class="sb-user">
+      <div class="av" id="uav">?</div>
+      <div><div class="un" id="uname">—</div><div class="ur" id="urole">—</div></div>
+    </div>
+    <div class="sb-btns">
+      <div class="ib" id="theme-toggle" onclick="toggleTheme()" title="Alternar tema">🌙</div>
+      <div class="ib dng" onclick="doLogout()">🔌 Sair</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div class="banner">
+    <div class="btitle"><span class="lw">WOLF</span><span class="ls">SIDE</span><span class="lr">RP</span></div>
+    <div class="bsub">Bem-vindo ao MDT — Utiliza com sabedoria e responsabilidade</div>
+  </div>
+  <div id="alert-dash"></div>
+  <div class="g4" style="margin-bottom:16px;">
+    <div class="stat"><div class="sn" id="s-acoes">0</div><div class="sl">Ações Hoje</div></div>
+    <div class="stat"><div class="sn" id="s-band">0</div><div class="sl">Bandidos</div></div>
+    <div class="stat"><div class="sn" id="s-total">0</div><div class="sl">Total Registos</div></div>
+    <div class="stat"><div class="sn">🟢</div><div class="sl">Servidor Online</div></div>
+  </div>
+  <div class="g3">
+    <div class="nc" onclick="go('mapa')"><div class="nc-icon">🗺️</div><div class="nc-title">Mapa de Ações</div></div>
+    <div class="nc" onclick="go('registo')"><div class="nc-icon">📝</div><div class="nc-title">Registo Diário</div></div>
+    <div class="nc" onclick="go('sequestros')"><div class="nc-icon">🧮</div><div class="nc-title">Calculadora</div></div>
+  </div>
+</div>
+
+<!-- REGRAS -->
+<div id="page-regras" class="page">
+  <div class="ptitle">Regras Gerais</div>
+  <div class="card">
+    <div class="rsec"><div class="rsec-title">🚔 Abordagens e Fugas</div>
+      <div class="ritem"><strong>Abordagem de Rotina:</strong> A polícia pode abordar suspeitos em qualquer local. Revista apenas se o cidadão estiver marcado como "Procurado".</div>
+      <div class="ritem"><strong>Início de Confronto (Desce e Quebra):</strong> Proibido iniciar confronto sem fuga prévia de pelo menos 5 minutos.</div>
+      <div class="ritem"><strong>Regras de Fuga:</strong> Proibido disparar durante fuga. Proibido fugir para áreas seguras ou sede de facção. Veículo capotado = render obrigatório. A pé: polícia pode usar apenas cabeçadas ou taser.</div>
+    </div>
+    <div class="rsec"><div class="rsec-title">🔫 Crimes e Conflitos de Rua</div>
+      <div class="ritem"><strong>Armamento:</strong> Sul da cidade = apenas pistolas (exceto dominação). Norte = todas as armas permitidas.</div>
+      <div class="ritem"><strong>Restrições de Alvos:</strong> Proibido roubar ou sequestrar iniciantes, paramédicos e mecânicos.</div>
+      <div class="ritem"><strong>Troca de Tiros:</strong> Apenas em becos, garagens ou interiores. Proibido no asfalto aberto.</div>
+      <div class="ritem"><strong>QRR:</strong> O membro deve ter participado de toda a fuga para poder dar QRR.</div>
+    </div>
+    <div class="rsec"><div class="rsec-title">👤 Sequestros e Negociações</div>
+      <div class="ritem"><strong>Contingente:</strong> Mínimo de 5 elementos no comboio. Polícia pode ter máximo +4 agentes em relação ao número de bandidos.</div>
+      <div class="ritem"><strong>Servidores Públicos:</strong> Apenas sequestráveis fora de serviço ou fardados a pé fora de ação.</div>
+      <div class="ritem"><strong>Valores:</strong> Máximo total: 600.000 € | Por refém: máximo 100.000 €</div>
+      <div class="ritem"><strong>Negociação:</strong> A polícia não é obrigada a aceitar propostas absurdas.</div>
+    </div>
+    <div class="rsec"><div class="rsec-title">🚨 Sistema de Procurado</div>
+      <div class="ritem"><strong>Restrições:</strong> Ao ficar procurado: impedido de guardar em baús, trocar roupa ou realizar outros roubos.</div>
+      <div class="ritem"><strong>Rastreamento:</strong> Aparece no radar da polícia durante 10 minutos.</div>
+      <div class="ritem"><strong>Invasão:</strong> A polícia está proibida de entrar no perímetro da facção, mesmo que o alvo esteja procurado.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAPA DE ASSALTOS -->
+<div id="page-mapa" class="page">
+  <div class="ptitle">Mapa de Assaltos</div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div class="ch" style="margin:0;">⚡ Ações do Dia <span style="background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.3);color:#f87171;padding:2px 8px;border-radius:4px;font-size:.65rem;margin-left:6px;">PMS: +5</span></div>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr><th>Local</th><th>Qt. Bandidos</th><th>Facção</th></tr></thead><tbody id="mapa-tbody"></tbody></table></div>
+    <p style="margin-top:10px;font-size:.76rem;color:var(--muted);">⚠️ Não revistar bandidos. Não quebrar o negociado. Calls limpas na RADIO. +5 polícias do que bandidos.</p>
+  </div>
+  <div class="card">
+    <div class="ch">🏦 Ações Grandes <span style="background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.3);color:#f87171;padding:2px 8px;border-radius:4px;font-size:.65rem;margin-left:6px;">PMS: +4</span></div>
+    <div class="g3" style="font-size:.83rem;gap:7px;">
+      <div style="background:rgba(124,58,237,.07);border:1px solid var(--bdr);border-radius:7px;padding:9px;text-align:center;">🎓 Faculdade</div>
+      <div style="background:rgba(124,58,237,.07);border:1px solid var(--bdr);border-radius:7px;padding:9px;text-align:center;">✈️ Aeroporto</div>
+      <div style="background:rgba(124,58,237,.07);border:1px solid var(--bdr);border-radius:7px;padding:9px;text-align:center;">🏚️ Favela</div>
+      <div style="background:rgba(124,58,237,.07);border:1px solid var(--bdr);border-radius:7px;padding:9px;text-align:center;">🚔 Esquadra Praça</div>
+      <div style="background:rgba(124,58,237,.07);border:1px solid var(--bdr);border-radius:7px;padding:9px;text-align:center;">🏭 Indústria</div>
+      <div style="background:rgba(124,58,237,.07);border:1px solid var(--bdr);border-radius:7px;padding:9px;text-align:center;">⚗️ Nióbio</div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTO DE AÇÕES -->
+<div id="page-registo" class="page">
+  <div class="ptitle">Registo de Ações</div>
+  <div class="card">
+    <div class="ch">📋 Colar Dados da Ação</div>
+    <textarea class="ap" id="atxt" placeholder="Cola aqui:&#10;Horário: 20:00&#10;Fac: Grota&#10;Ação: Sandy Shores&#10;Quantidade: 15"></textarea>
+    <div class="pbox" id="pbox"><div class="prow2" id="prow"></div></div>
+    <div style="margin:10px 0 5px;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--acc2);">Guarnição</div>
+    <div class="cbs">
+      <label class="cbl"><input type="checkbox" value="MILITAR"> 🎖️ Militar</label>
+      <label class="cbl"><input type="checkbox" value="TÁTICA"> ⚔️ Tática</label>
+      <label class="cbl"><input type="checkbox" value="CIVIL"> 🚓 Civil</label>
+    </div>
+    <div class="arow">
+      <button class="btn bp" onclick="regAcao()">✅ Registar</button>
+      <button class="btn bd" id="btn-limpar" onclick="pedirLimpar()">🗑️ Limpar Tudo</button>
+      <button class="btn bo" onclick="gerarTexto()">📋 Gerar Texto Discord</button>
+      <button class="btn bo" onclick="exportCSV()">📥 Exportar CSV</button>
+      <button class="btn bo" onclick="printTabela()">📸 Print Tabela</button>
+    </div>
+    <div class="genbox" id="genbox"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div class="ch" style="margin:0;">📊 Tabela de Registos</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <select id="hist-date" onchange="renderRegisto()" style="background:var(--card);border:1px solid var(--bdr);border-radius:6px;padding:4px 8px;color:var(--txt);font-family:'Rajdhani',sans-serif;font-size:.78rem;outline:none;"></select>
+        <span id="rcount" style="font-size:.72rem;color:var(--muted);">0 registos</span>
+      </div>
+    </div>
+    <div class="tbl-wrap" id="reg-tbl-wrap">
+      <table id="reg-table">
+        <thead><tr><th>Horário</th><th>Local</th><th>Qt.</th><th>Facção</th><th>Guarnição</th><th></th></tr></thead>
+        <tbody id="reg-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- AÇÕES & CALC -->
+<div id="page-acoes" class="page">
+  <div class="ptitle">Ações & Calculadora</div>
+  <div class="tabs">
+    <button class="tab tg" id="tab-btn-pequena" onclick="switchTab('pequena',this,'tg')">🟢 Pequena</button>
+    <button class="tab" id="tab-btn-media" onclick="switchTab('media',this,'ty')">🟡 Média</button>
+    <button class="tab" id="tab-btn-grande" onclick="switchTab('grande',this,'tr')">🔴 Grande</button>
+    <button class="tab" id="tab-btn-refen" onclick="switchTab('refen',this,'tb')">🔵 Reféns</button>
+  </div>
+  <div id="tcon-pequena" class="tcon active"></div>
+  <div id="tcon-media" class="tcon"></div>
+  <div id="tcon-grande" class="tcon"></div>
+  <div id="tcon-refen" class="tcon"><div class="calc-wrap" id="calc2-wrap"></div></div>
+</div>
+
+<!-- SEQUESTROS -->
+<div id="page-sequestros" class="page">
+  <div class="ptitle">Calculadora de Reféns</div>
+  <div class="calc-wrap">
+    <div class="calc-disp">
+      <div class="cl">Valor a Cobrar</div>
+      <div class="cv" id="cv1">0 €</div>
+      <div class="cprog"><div class="cpbar" id="cb1" style="width:0%"></div></div>
+      <div class="cnote">Máximo: 600.000 € &nbsp;|&nbsp; Por Refém: 100.000 €</div>
+    </div>
+    <div class="ch">Quantidade de Reféns</div>
+    <div class="nw">
+      <button class="nb" onclick="chRef('ri1',-1)">−</button>
+      <input class="ni2" type="number" id="ri1" value="0" min="0" max="10" oninput="updCalc('ri1','cv1','cb1','cw1')">
+      <button class="nb" onclick="chRef('ri1',1)">+</button>
+    </div>
+    <div class="cwarn" id="cw1">⚠️ Máximo de 6 reféns atingido (600.000 €)</div>
+  </div>
+</div>
+
+<!-- AVISOS -->
+<div id="page-avisos" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+    <div class="ptitle" style="margin:0;">Avisos Polícia</div>
+    <div id="aviso-area"></div>
+  </div>
+  <div class="card">
+    <div class="ch">📡 Sala de Tempo Real — Informação a Decorrer</div>
+    <div class="aviso-c" id="aviso-c">Para a equipa
+
+Cronograma de hoje:
+Militar: A organizar — [nome] | [ID]
+Tática: A organizar — [nome] | [ID]
+Civil: A organizar — [nome] | [ID]</div>
+    <textarea class="aviso-e" id="aviso-e"></textarea>
+    <div style="margin-top:6px;font-size:.68rem;color:var(--muted);" id="aviso-ts"></div>
+  </div>
+</div>
+
+<!-- ALERTAS -->
+<div id="page-alertas" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+    <div class="ptitle" style="margin:0;">Alertas Urgentes</div>
+    <button class="btn bp" id="btn-add-alerta" style="display:none;" onclick="addAlerta()">🚨 Novo Alerta</button>
+  </div>
+  <div id="alertas-list"></div>
+  <div id="alertas-empty" style="text-align:center;color:var(--muted);padding:40px;font-size:.9rem;">Sem alertas ativos de momento.</div>
+</div>
+
+<!-- NOTAS RÁPIDAS -->
+<div id="page-notas" class="page">
+  <div class="ptitle">Notas Rápidas</div>
+  <div class="card">
+    <div class="ch">📌 Nova Nota</div>
+    <textarea class="ap" id="nota-txt" placeholder="Escreve a tua nota aqui..."></textarea>
+    <div style="margin-top:8px;"><button class="btn bp" onclick="addNota()">💾 Guardar Nota</button></div>
+  </div>
+  <div id="notas-list"></div>
+  <div id="notas-empty" style="text-align:center;color:var(--muted);padding:30px;font-size:.9rem;display:none;">Sem notas guardadas.</div>
+</div>
+
+<!-- COMANDOS DP -->
+<div id="page-comandos" class="page">
+  <div class="ptitle">Comandos E.DP</div>
+  <p style="font-style:italic;color:var(--muted);margin-bottom:18px;font-size:.93rem;">"Somos anfitriões, não apenas fiscais"</p>
+  <div class="card">
+    <div class="ch">⚡ Regras de Poderes</div>
+    <div class="cmd-r"><span style="font-size:1.1rem;">🔵</span><div><strong>NC (Noclip):</strong> Sempre invisível, longe de olhos alheios. Nunca usar em zonas com players presentes.</div></div>
+    <div class="cmd-r"><span style="font-size:1.1rem;">🟡</span><div><strong>Wall:</strong> Exclusivo dentro das DPs ou para identificar IDs em quebra de regras.</div></div>
+    <div class="cmd-r"><span style="font-size:1.1rem;">🟠</span><div><strong>God/HP:</strong> Apenas em extrema necessidade (bugs graves que afetem o roleplay).</div></div>
+    <div class="cmd-r"><span style="font-size:1.1rem;">🟣</span><div><strong>TPTO/TPWAY:</strong> Apenas em NC. Nunca puxar jogadores sem motivo crítico.</div></div>
+    <div class="cmd-r"><span style="font-size:1.1rem;">🔴</span><div><strong>Proibido:</strong> Usar <code style="background:rgba(124,58,237,.2);padding:1px 5px;border-radius:3px;">dv</code> ou <code style="background:rgba(124,58,237,.2);padding:1px 5px;border-radius:3px;">fix</code> sem justificativa técnica comprovada.</div></div>
+  </div>
+</div>
+
+<!-- RADIO -->
+<div id="page-radio" class="page">
+  <div class="ptitle">Rádio</div>
+  <div class="card">
+    <div class="ch">📡 Protocolo de Comunicação</div>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:14px;line-height:1.6;">Para evitar confusão em operações conjuntas, utilize o comando <code style="background:rgba(124,58,237,.18);padding:2px 6px;border-radius:4px;">/forcarradio [grupo] [frequência]</code></p>
+    <div class="rrow2">
+      <div><div style="font-weight:700;">🎖️ Rádio Tático</div><div style="font-size:.73rem;color:var(--muted);">Comunicações táticas internas</div></div>
+      <div style="display:flex;align-items:center;gap:9px;"><div class="rfreq">188</div><button class="cbtn" onclick="cpTxt('188')">Copiar</button></div>
+    </div>
+    <div class="rrow2">
+      <div><div style="font-weight:700;">⚔️ Rádio Operações Tática</div><div style="font-size:.73rem;color:var(--muted);">Operações táticas conjuntas</div></div>
+      <div style="display:flex;align-items:center;gap:9px;"><div class="rfreq">189</div><button class="cbtn" onclick="cpTxt('189')">Copiar</button></div>
+    </div>
+    <div class="rrow2">
+      <div><div style="font-weight:700;">📡 Rádio Geral</div><div style="font-size:.73rem;color:var(--muted);">Canal geral de comunicação</div></div>
+      <div style="display:flex;align-items:center;gap:9px;"><div class="rfreq">190</div><button class="cbtn" onclick="cpTxt('190')">Copiar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- HIERARQUIA -->
+<div id="page-hierarquia" class="page">
+  <div class="ptitle">Hierarquia</div>
+  <div style="overflow-x:auto;border-radius:10px;border:1px solid var(--bdr);">
+    <table class="ht">
+      <thead><tr><th>🎖️ MILITAR</th><th>⚔️ TÁTICA</th><th>🚓 CIVIL</th></tr></thead>
+      <tbody id="hier-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ESTATÍSTICAS -->
+<div id="page-stats" class="page">
+  <div class="ptitle">Estatísticas</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch">📅 Ações por Data</div>
+      <div class="chart-bar-wrap" id="chart-dates"></div>
+    </div>
+    <div class="card">
+      <div class="ch">🎭 Top Facções</div>
+      <div class="chart-bar-wrap" id="chart-facs"></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch">📍 Locais Mais Assaltados</div>
+      <div class="chart-bar-wrap" id="chart-locais"></div>
+    </div>
+    <div class="card">
+      <div class="ch">🚔 Guarnições Mais Ativas</div>
+      <div class="chart-bar-wrap" id="chart-guar"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- CONFIRM MODAL -->
+<div id="cmodal" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;">
+  <div style="background:#13131f;border:1px solid #7c3aed;border-radius:14px;padding:28px 32px;max-width:340px;width:90%;text-align:center;box-shadow:0 0 40px rgba(124,58,237,.4);">
+    <div id="cmsg" style="font-size:1rem;margin-bottom:20px;line-height:1.5;color:#e2e8f0;">Tens a certeza?</div>
+    <div style="display:flex;gap:12px;justify-content:center;">
+      <button id="cyes" style="background:#7c3aed;color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;">✅ Confirmar</button>
+      <button id="cno" style="background:#1e1e2e;color:#e2e8f0;border:1px solid #333;padding:10px 24px;border-radius:8px;cursor:pointer;font-size:14px;">❌ Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div id="amodal">
+  <div class="abox">
+    <div class="ahdr">
+      <div class="atitle">⚙️ Painel Administrativo</div>
+      <button class="aclose" onclick="closeAdmin()">✕</button>
+    </div>
+    <div class="atabs">
+      <div class="atab active" onclick="aTab('online',this)">🟢 Online</div>
+      <div class="atab" onclick="aTab('banned',this)">🚫 Banidos</div>
+      <div class="atab" onclick="aTab('av',this)">📢 Avisos</div>
+    </div>
+    <div class="abody">
+      <div id="as-users" style="display:none;"></div>
+      <div id="as-banned" style="display:none;">
+        <div class="ch">🚫 Banidos</div>
+        <div id="blist"></div>
+      </div>
+      <div id="as-av" style="display:none;">
+        <div class="ch">📢 Editar Avisos</div>
+        <textarea id="av-ta" style="width:100%;height:180px;background:rgba(124,58,237,.05);border:1px solid var(--bdr);border-radius:8px;color:var(--txt);font-family:'Rajdhani',sans-serif;padding:11px;font-size:.88rem;outline:none;resize:vertical;"></textarea>
+        <button class="btn bp" style="margin-top:9px;" onclick="saveAvisoAdmin()">💾 Guardar</button>
+      </div>
+      <div id="as-online">
+        <div class="ch">🟢 Utilizadores Online</div>
+        <div id="online-list" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+          <div style="color:var(--muted);font-size:.85rem;">A carregar...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tcon"></div>
+
+<script>
+// ════════════════════════════════════════
+// BG ANIMATION
+// ════════════════════════════════════════
+const cvs=document.getElementById('bg-canvas'),cx=cvs.getContext('2d');
+let W,H,pts=[];
+const rsz=()=>{W=cvs.width=innerWidth;H=cvs.height=innerHeight;};
+rsz();addEventListener('resize',rsz);
+class P{constructor(){this.r();}r(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.3;this.vy=(Math.random()-.5)*.3;this.a=Math.random()*.4+.1;this.sz=Math.random()*1.2+.4;}u(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.r();}d(){cx.beginPath();cx.arc(this.x,this.y,this.sz,0,Math.PI*2);cx.fillStyle=`rgba(124,58,237,${this.a})`;cx.fill();}}
+for(let i=0;i<100;i++)pts.push(new P());
+const aBG=()=>{
+  cx.clearRect(0,0,W,H);
+  cx.strokeStyle='rgba(124,58,237,0.035)';cx.lineWidth=1;
+  for(let x=0;x<W;x+=80){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+  for(let y=0;y<H;y+=80){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
+  pts.forEach(p=>{p.u();p.d();});
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<90){cx.beginPath();cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.strokeStyle=`rgba(124,58,237,${.12*(1-d/90)})`;cx.stroke();}}
+  requestAnimationFrame(aBG);
+};
+aBG();
+
+// ════════════════════════════════════════
+// CLOCK
+// ════════════════════════════════════════
+const tickClock=()=>{const n=new Date();document.getElementById('sb-clock').textContent=n.toLocaleTimeString('pt-PT');};
+tickClock();setInterval(tickClock,1000);
+
+// ════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════
+// ════════════════════════════════════════
+// FIREBASE STORAGE — dados partilhados em tempo real
+// ════════════════════════════════════════
+const _mem={};
+function lsGet(k,def='null'){
+  try{const v=localStorage.getItem(k);return v!==null?v:def;}
+  catch(e){return _mem[k]!==undefined?_mem[k]:def;}
+}
+function lsSet(k,v){
+  try{localStorage.setItem(k,v);}
+  catch(e){_mem[k]=v;}
+}
+
+// Firebase refs
+const fbRegs  = db.ref('regs');
+const fbUsers = db.ref('users');
+const fbOnline= db.ref('online');
+const fbAviso = db.ref('aviso');
+const fbAlerts= db.ref('alerts');
+
+const DIRETOR_EMAIL='diretor@wolfside.com';
+
+function doLogin(){
+  const e=document.getElementById('lemail').value.trim();
+  const p=document.getElementById('lpass').value;
+  const err=document.getElementById('lerr');
+  err.style.display='none';
+  err.textContent='';
+
+  auth.signInWithEmailAndPassword(e,p)
+    .then(cred=>{
+      const user=cred.user;
+      const role=user.email.toLowerCase()===DIRETOR_EMAIL?'diretor':'suporte';
+      startSess({id:user.uid,email:user.email,role:role});
+    })
+    .catch(ex=>{
+      err.textContent='❌ Email ou password incorretos.';
+      err.style.display='block';
+    });
+}
+
+function guestLogin(){startSess({id:'guest',name:'Visitante',role:'guest'});}
+
+function doLogout(){
+  auth.signOut();
+  if(CU&&CU.id&&CU.role!=='guest')fbOnline.child(CU.id).remove();
+  CU=null;
+  location.reload();
+}
+
+// Auto-restore sessão via Firebase Auth
+auth.onAuthStateChanged(user=>{
+  if(user&&!CU){
+    const role=user.email.toLowerCase()===DIRETOR_EMAIL?'diretor':'suporte';
+    startSess({id:user.uid,email:user.email,role:role});
+  }
+});
+
+// ════════════════════════════════════════
+// TEMA CLARO / ESCURO
+// ════════════════════════════════════════
+function toggleTheme(){
+  const isLight=document.body.classList.toggle('light-mode');
+  lsSet('wsrp_tema', isLight?'light':'dark');
+  updateThemeBtn(isLight);
+}
+function updateThemeBtn(isLight){
+  const btn=document.getElementById('theme-toggle');
+  if(btn)btn.textContent=isLight?'☀️':'🌙';
+}
+// Aplicar tema guardado ao carregar
+(function(){
+  const t=lsGet('wsrp_tema','dark');
+  if(t==='light'){
+    document.body.classList.add('light-mode');
+    window.addEventListener('DOMContentLoaded',()=>updateThemeBtn(true));
+  }
+})();
+
+function startSess(u){
+  CU=u;
+  document.getElementById('login-screen').style.display='none';
+  if(u.role!=='guest'){
+    const saved=lsGet('wsrp_nick_'+CU.id,'');
+    if(saved){u.displayName=saved;launchApp(u);}
+    else{
+      document.getElementById('name-screen').style.display='flex';
+      setTimeout(()=>document.getElementById('name-input').focus(),100);
+    }
+  } else {
+    launchApp(u);
+  }
+}
+
+function confirmName(){
+  const n=document.getElementById('name-input').value.trim();
+  if(!n){
+    document.getElementById('name-input').style.border='1px solid #dc2626';
+    document.getElementById('name-input').placeholder='⚠️ Escreve o teu nome!';
+    return;
+  }
+  lsSet('wsrp_nick_'+CU.id, n);
+  CU.displayName=n;
+  document.getElementById('name-screen').style.display='none';
+  launchApp(CU);
+}
+
+function launchApp(u){
+  document.getElementById('app').style.display='flex';
+  const displayName=u.displayName||u.name||'Agente';
+  document.getElementById('uname').textContent=displayName;
+  document.getElementById('uav').textContent=displayName[0].toUpperCase();
+  const rb=document.getElementById('urole');
+  if(u.role==='diretor'){rb.textContent='👑 DIRETOR';rb.className='ur ra';}
+  else if(u.role==='admin'){rb.textContent='⚙️ ADMIN';rb.className='ur ra';}
+  else if(u.role==='suporte'){rb.textContent='🛡️ SUPORTE';rb.className='ur rs';}
+  else{rb.textContent='CONVIDADO';rb.className='ur rg';}
+  if(u.role==='diretor'||u.role==='admin'){
+    document.getElementById('admin-ni').style.display='flex';
+    document.getElementById('btn-add-alerta').style.display='inline-block';
+  }
+
+  // ── Presença online no Firebase ──
+  if(u.role!=='guest'){
+    const onlineRef=fbOnline.child(u.id);
+    onlineRef.set({name:displayName,role:u.role,since:Date.now()});
+    onlineRef.onDisconnect().remove();
+
+    // Ouvir role changes em tempo real
+    fbUsers.child('roles').child(u.id).on('value',snap=>{
+      if(snap.val()&&snap.val()!==CU.role){
+        CU.role=snap.val();
+        lsSet('wsrp_session',JSON.stringify({id:CU.id,email:CU.email,role:CU.role,name:displayName}));
+        // Atualizar badge na sidebar
+        const rb=document.getElementById('urole');
+        if(rb){
+          if(CU.role==='dono'){rb.textContent='👑 DONO';rb.className='ur ra';}
+          else if(CU.role==='admin'){rb.textContent='⚙️ ADMIN';rb.className='ur ra';}
+          else{rb.textContent='🛡️ SUPORTE';rb.className='ur rs';}
+        }
+        toast('🔄 O teu cargo foi alterado para '+CU.role+'!','s');
+      }
+    });
+
+    // Ouvir kicks
+    fbUsers.child('kicks').child(u.id).on('value',snap=>{
+      if(snap.val()){
+        fbUsers.child('kicks').child(u.id).remove();
+        lsSet('wsrp_session','null');
+        toast('🚪 Foste removido pelo Dono.','e');
+        setTimeout(()=>location.reload(),2000);
+      }
+    });
+  }
+
+  // Ouvir aviso em tempo real
+  fbAviso.on('value',snap=>{
+    const d=snap.val();
+    if(d&&d.txt){
+      const el=document.getElementById('aviso-txt');
+      const ts=document.getElementById('aviso-ts');
+      if(el)el.textContent=d.txt;
+      if(ts)ts.textContent=d.ts||'';
+    }
+  });
+
+  // Mensagem de boas-vindas personalizada
+  setTimeout(()=>toast(`👋 Bem-vindo(a), ${displayName}!`,'s'),400);
+  initAll();
+}
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg)pg.classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>{if(n.getAttribute('onclick')?.includes("'"+id+"'"))n.classList.add('active');});
+  document.getElementById('sidebar').classList.remove('open');
+  if(id==='stats')renderStats();
+  if(id==='notas')renderNotas();
+  if(id==='alertas')renderAlertas();
+}
+
+// ════════════════════════════════════════
+// TEMA
+// ════════════════════════════════════════
+function setTema(t){
+  document.body.className=t;
+  lsSet('wsrp_tema',t);
+  toast('🎨 Tema alterado!','i');
+}
+const savedTema=lsGet('wsrp_tema',"");
+if(savedTema)document.body.className=savedTema;
+
+// ════════════════════════════════════════
+// ACCORDION
+// ════════════════════════════════════════
+function togAcc(el){el.parentElement.classList.toggle('open');}
+function mkAcc(em,nm,d){
+  const arm=d.armas||'Apenas Pistolas';
+  return `<div class="acc">
+  <div class="ach" onclick="togAcc(this)"><span>${em} ${nm}</span><span class="aar">▼</span></div>
+  <div class="acb"><div class="aci">
+    <div class="rrow"><span>🚫</span><span>Sem necessidade de marcar local</span></div>
+    <div class="rrow"><span>${d.neg?'✅':'❌'}</span><span>${d.neg?'Com negociação':'Sem negociação'}</span></div>
+    <div class="rrow"><span>🔫</span><span>${arm} — Fuga Permitida</span></div>
+    <div class="parts">
+      <div class="prow"><span>👥 Mín. assaltantes</span><span class="pv">${d.min}</span></div>
+      <div class="prow"><span>👥 Máx. assaltantes</span><span class="pv">${d.max}</span></div>
+      <div class="prow"><span>👮 Máx. polícia</span><span class="pv">${d.pol}</span></div>
+    </div>
+    <div style="margin-top:10px;padding:9px;background:rgba(124,58,237,.05);border-radius:7px;font-size:.8rem;color:var(--muted);line-height:1.6;">
+      <strong style="color:var(--acc2);">⏳</strong> ${d.tempo||'Regras padrão de tempo aplicadas.'}
+    </div>
+    <div style="margin-top:7px;padding:7px 11px;background:rgba(220,38,38,.07);border-radius:6px;font-size:.76rem;color:#fca5a5;">⚠️ Cumpre as regras para uma ação justa!</div>
+  </div></div></div>`;
+}
+
+const AP=[
+  ['🏪','LOJINHA',{min:2,max:4,pol:6,tempo:'Ao atingir o tempo máximo, se a polícia tiver maior número deverá avançar. Assaltantes têm 10 min para aguardar polícia após abrir o cofre.'}],
+  ['🏦','FLEECA',{min:2,max:3,pol:5,tempo:'Regras padrão de pequeno assalto.'}],
+  ['🔫','LOJA DE ARMAS',{min:2,max:4,pol:6,tempo:'Regras padrão de pequeno assalto.'}],
+  ['🍺','LOJA DE BEBIDAS',{min:2,max:3,pol:5,tempo:'Regras padrão de pequeno assalto.'}],
+  ['🌮','YELLOW JACK',{min:2,max:3,pol:5,tempo:'Regras padrão de pequeno assalto.'}],
+  ['🛒','HIPERMERCADO',{min:2,max:4,pol:6,tempo:'Regras padrão de pequeno assalto.'}],
+  ['🍔','MC DONALDS',{min:2,max:3,pol:5,tempo:'Regras padrão de pequeno assalto.'}],
+  ['🌯','FAST-FOOD',{min:2,max:3,pol:5,tempo:'Regras padrão de pequeno assalto.'}],
+];
+const AM=[
+  ['🐔','GALINHEIRO',{min:3,max:5,pol:7,tempo:'Regras padrão de médio assalto.'}],
+  ['🥩','AÇOUGUE',{min:3,max:5,pol:7,tempo:'Regras padrão de médio assalto.'}],
+  ['⚓','MINI PORTO',{min:3,max:6,pol:8,tempo:'Regras padrão de médio assalto.'}],
+  ['🎫','BILHETERIA',{min:3,max:5,pol:7,tempo:'Regras padrão de médio assalto.'}],
+  ['⛽','POSTO CRIPS',{min:3,max:5,pol:7,tempo:'Regras padrão de médio assalto.'}],
+  ['🎭','COMEDY',{min:3,max:5,pol:7,tempo:'Regras padrão de médio assalto.'}],
+];
+const AG=[
+  ['🎓','FACULDADE',{min:4,max:8,pol:12,neg:true,armas:'Todas as armas',tempo:'Mínimo 4 polícias em campo. Negociação obrigatória antes de qualquer ação.'}],
+  ['🏚️','FAVELA',{min:4,max:8,pol:12,neg:true,armas:'Todas as armas',tempo:'Mínimo 4 polícias em campo.'}],
+  ['✈️','AEROPORTO',{min:5,max:10,pol:14,neg:true,armas:'Todas as armas',tempo:'Negociação ativa. Polícia deve tentar negociar por pelo menos 10 min.'}],
+  ['🚔','ESQUADRA PRAÇA',{min:4,max:8,pol:12,neg:true,armas:'Todas as armas',tempo:'Assalto à esquadra: regras especiais aplicadas.'}],
+  ['⏳','SANDY SHORES',{min:5,max:10,pol:14,neg:true,armas:'Todas as armas',tempo:'Regras padrão de grande assalto.'}],
+  ['🏭','INDÚSTRIA',{min:4,max:8,pol:12,neg:true,armas:'Todas as armas',tempo:'Regras padrão de grande assalto.'}],
+  ['🏦','FLEECA PRAIA',{min:4,max:7,pol:11,neg:true,armas:'Todas as armas',tempo:'Banco: negociação obrigatória.'}],
+  ['🌿','ZANCUDO',{min:5,max:10,pol:14,neg:true,armas:'Todas as armas',tempo:'Regras padrão de grande assalto.'}],
+  ['⚗️','NIÓBIO',{min:5,max:10,pol:14,neg:true,armas:'Todas as armas',tempo:'Regras padrão de grande assalto.'}],
+];
+
+function buildAcoes(){
+  document.getElementById('tcon-pequena').innerHTML=AP.map(([e,n,d])=>mkAcc(e,n,d)).join('');
+  document.getElementById('tcon-media').innerHTML=AM.map(([e,n,d])=>mkAcc(e,n,d)).join('');
+  document.getElementById('tcon-grande').innerHTML=AG.map(([e,n,d])=>mkAcc(e,n,d)).join('');
+  document.getElementById('calc2-wrap').innerHTML=`
+    <div class="calc-disp">
+      <div class="cl">Valor a Cobrar</div>
+      <div class="cv" id="cv2">0 €</div>
+      <div class="cprog"><div class="cpbar" id="cb2" style="width:0%"></div></div>
+      <div class="cnote">Máximo: 600.000 € | Por Refém: 100.000 €</div>
+    </div>
+    <div class="ch">Quantidade de Reféns</div>
+    <div class="nw">
+      <button class="nb" onclick="chRef('ri2',-1)">−</button>
+      <input class="ni2" type="number" id="ri2" value="0" min="0" max="10" oninput="updCalc('ri2','cv2','cb2','cw2')">
+      <button class="nb" onclick="chRef('ri2',1)">+</button>
+    </div>
+    <div class="cwarn" id="cw2">⚠️ Máximo de 6 reféns atingido (600.000 €)</div>`;
+}
+
+function switchTab(id,el,cls){
+  document.querySelectorAll('#page-acoes .tcon').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#page-acoes .tab').forEach(t=>t.className='tab');
+  document.getElementById('tcon-'+id).classList.add('active');
+  el.classList.add(cls);
+}
+
+// ════════════════════════════════════════
+// CALCULADORA
+// ════════════════════════════════════════
+function updCalc(ri,cv,cb,cw){
+  const q=parseInt(document.getElementById(ri)?.value)||0;
+  const v=Math.min(q*100000,600000);
+  const cel=document.getElementById(cv);
+  const bel=document.getElementById(cb);
+  const wel=document.getElementById(cw);
+  if(cel)cel.textContent=v.toLocaleString('pt-PT')+' €';
+  if(bel)bel.style.width=(v/600000*100)+'%';
+  if(wel)wel.classList.toggle('show',q>=6);
+}
+function chRef(ri,d){
+  const el=document.getElementById(ri);
+  if(!el)return;
+  el.value=Math.max(0,parseInt(el.value||0)+d);
+  const mp={'ri1':['cv1','cb1','cw1'],'ri2':['cv2','cb2','cw2']};
+  if(mp[ri])updCalc(ri,...mp[ri]);
+}
+
+// ════════════════════════════════════════
+// REGISTOS
+// ════════════════════════════════════════
+let REGS=[];
+function saveR(){fbRegs.set(REGS);}
+// Ouvir mudanças em tempo real
+fbRegs.on('value',snap=>{
+  REGS=snap.val()||[];
+  if(typeof renderRegisto==='function')renderRegisto();
+  if(typeof renderStats==='function')renderStats();
+});
+let parsedData={h:'',f:'',l:'',q:''};
+
+// saveR usa Firebase (definido acima)
+
+function todayStr(){return new Date().toLocaleDateString('pt-PT');}
+
+document.getElementById('atxt').addEventListener('input',function(){
+  const t=this.value;
+
+  // Formato 1 (antigo): Horário: / Fac: / Ação: / Quantidade:
+  const h1=t.match(/Hor[aá]rio:\s*(.+)/i);
+  const f1=t.match(/Fac:\s*(.+)/i);
+  const a1=t.match(/A[cç][aã]o:\s*(.+)/i);
+  const q1=t.match(/Quantidade:\s*(\d+)/i);
+
+  // Formato 2 (novo): DATA: / LOCAL: / HORÁRIO: / CONTINGENTE: / MUNDO: / FAC:
+  const h2=t.match(/HOR[AÁ]RIO:\s*(.+)/i);
+  const l2=t.match(/LOCAL:\s*(.+)/i);
+  const f2=t.match(/FAC:\s*(.+)/i);
+  const c2=t.match(/CONTINGENTE:\s*(.+)/i);
+  const m2=t.match(/MUNDO:\s*(.+)/i);
+  const d2=t.match(/DATA:\s*(.+)/i);
+
+  // Detectar formato 2 se tiver LOCAL: ou CONTINGENTE:
+  const isF2=!!(l2||c2||m2||d2);
+
+  if(isF2){
+    parsedData={
+      h: h2?h2[1].trim(): (h1?h1[1].trim():''),
+      f: f2?f2[1].trim(): '',
+      l: l2?l2[1].trim(): '',
+      q: c2?c2[1].trim(): '',   // Contingente vai para Qt.Bandidos
+      g2: m2?m2[1].trim(): '',  // Mundo (extra)
+      dt2: d2?d2[1].trim(): '', // Data (extra)
+      formato: 2
+    };
+  } else {
+    parsedData={
+      h: h1?h1[1].trim():'',
+      f: f1?f1[1].trim():'',
+      l: a1?a1[1].trim():'',
+      q: q1?q1[1].trim():'',
+      formato: 1
+    };
+  }
+
+  const pb=document.getElementById('pbox');
+  const temDados=parsedData.h||parsedData.f||parsedData.l||parsedData.q;
+  if(temDados){
+    pb.classList.add('vis');
+    if(parsedData.formato===2){
+      document.getElementById('prow').innerHTML=
+        `<div class="prow2">
+          ${parsedData.dt2?`<div><span class="pk">Data </span><span class="pv2">${parsedData.dt2}</span></div>`:''}
+          <div><span class="pk">Horário </span><span class="pv2">${parsedData.h||'—'}</span></div>
+          <div><span class="pk">Local </span><span class="pv2">${parsedData.l||'—'}</span></div>
+          <div><span class="pk">Contingente </span><span class="pv2">${parsedData.q||'—'}</span></div>
+          ${parsedData.g2?`<div><span class="pk">Mundo </span><span class="pv2">${parsedData.g2}</span></div>`:''}
+          <div><span class="pk">Facção </span><span class="pv2">${parsedData.f||'—'}</span></div>
+        </div>`;
+    } else {
+      document.getElementById('prow').innerHTML=
+        `<div class="prow2">
+          <div><span class="pk">Horário </span><span class="pv2">${parsedData.h||'—'}</span></div>
+          <div><span class="pk">Local </span><span class="pv2">${parsedData.l||'—'}</span></div>
+          <div><span class="pk">Facção </span><span class="pv2">${parsedData.f||'—'}</span></div>
+          <div><span class="pk">Qt. </span><span class="pv2">${parsedData.q||'—'}</span></div>
+        </div>`;
+    }
+  } else pb.classList.remove('vis');
+});
+
+function getGuar(){return[...document.querySelectorAll('.cbs input:checked')].map(c=>c.value).join('+')||'—';}
+
+function regAcao(){
+  if(!parsedData.h&&!parsedData.l){toast('⚠️ Sem dados para registar!','e');return;}
+  const reg={
+    id:Date.now(),
+    h:parsedData.h,
+    l:parsedData.l,
+    q:parsedData.q,
+    f:parsedData.f,
+    g:getGuar(),
+    dt:todayStr(),
+    // campos extra formato 2
+    mundo: parsedData.g2||'',
+    dataCustom: parsedData.dt2||''
+  };
+  REGS.unshift(reg);
+  saveR();
+  document.getElementById('atxt').value='';
+  document.getElementById('pbox').classList.remove('vis');
+  document.querySelectorAll('.cbs input').forEach(c=>c.checked=false);
+  parsedData={h:'',f:'',l:'',q:''};
+  refreshAll();
+  toast('✅ Ação registada!','s');
+}
+
+// ── LIMPAR TUDO ──
+function pedirLimpar(){
+  if(REGS.length===0){toast('⚠️ Tabela já está vazia.','e');return;}
+  showCM('Apagar todos os registos da tabela?',function(){
+    REGS=[];
+    saveR();
+    refreshAll();
+    toast('🗑️ Tabela limpa!','i');
+  });
+}
+
+// ── DELETE UMA LINHA ──
+function setupDelBtns(){
+  document.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      const id=parseInt(this.dataset.id);
+      showCM('Apagar este registo?',function(){
+        REGS=REGS.filter(r=>r.id!==id);
+        saveR();
+        refreshAll();
+        toast('🗑️ Registo eliminado.','i');
+      });
+    });
+  });
+}
+
+function buildDateSelector(){
+  const sel=document.getElementById('hist-date');
+  const dates=[...new Set(REGS.map(r=>r.dt))].sort((a,b)=>{
+    const pa=a.split('/').reverse().join('');
+    const pb=b.split('/').reverse().join('');
+    return pb.localeCompare(pa);
+  });
+  const cur=sel.value||todayStr();
+  sel.innerHTML='';
+  if(dates.length===0){sel.innerHTML=`<option value="${todayStr()}">${todayStr()}</option>`;return;}
+  dates.forEach(d=>{
+    const o=document.createElement('option');
+    o.value=d;o.textContent=d;
+    if(d===cur)o.selected=true;
+    sel.appendChild(o);
+  });
+  if(!sel.value)sel.value=dates[0];
+}
+
+function renderRegisto(){
+  buildDateSelector();
+  const selDate=document.getElementById('hist-date').value||todayStr();
+  const rows=REGS.filter(r=>r.dt===selDate);
+  const tbody=document.getElementById('reg-tbody');
+  const cnt=document.getElementById('rcount');
+  if(rows.length===0){
+    tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px;">Nenhum registo para ${selDate}.</td></tr>`;
+    cnt.textContent='0 registos';
+    return;
+  }
+  tbody.innerHTML=rows.map(r=>`<tr>
+    <td><strong style="color:var(--acc2);">${r.h}</strong>${r.dataCustom?`<div style="font-size:.7rem;color:var(--muted);">${r.dataCustom}</div>`:''}</td>
+    <td>${r.l}</td>
+    <td style="text-align:center;">${r.q||'—'}</td>
+    <td>${r.f||'—'}${r.mundo?`<div style="font-size:.7rem;color:${r.mundo.toLowerCase().includes('guerra')?'#ef4444':'#22c55e'};">🌍 ${r.mundo}</div>`:''}</td>
+    <td><span style="background:rgba(124,58,237,.13);padding:2px 7px;border-radius:4px;font-size:.73rem;">${r.g}</span></td>
+    <td><button class="tdel del-btn" data-id="${r.id}">🗑️</button></td>
+  </tr>`).join('');
+  cnt.textContent=rows.length+' registo'+(rows.length!==1?'s':'');
+  setupDelBtns();
+}
+
+function refreshAll(){
+  renderRegisto();
+  updateStats();
+  updateMapa();
+}
+
+// ── GERAR TEXTO DISCORD ──
+function gerarTexto(){
+  const selDate=document.getElementById('hist-date').value||todayStr();
+  const rows=REGS.filter(r=>r.dt===selDate);
+  if(rows.length===0){toast('⚠️ Sem registos nesta data.','e');return;}
+  let txt=`📋 **REGISTO DIÁRIO — ${selDate}**\n${'─'.repeat(38)}\n`;
+  rows.forEach(r=>{txt+=`🕐 ${r.h} | 📍 ${r.l} | 👥 ${r.q} bandidos | 🎭 ${r.f} | 🚔 ${r.g}\n`;});
+  txt+=`${'─'.repeat(38)}\nTotal: ${rows.length} ação(ões)`;
+  const gb=document.getElementById('genbox');
+  gb.textContent=txt;gb.classList.add('show');
+  navigator.clipboard.writeText(txt).then(()=>toast('📋 Texto copiado!','s')).catch(()=>toast('📋 Texto gerado abaixo!','i'));
+}
+
+// ── EXPORT CSV ──
+function exportCSV(){
+  if(REGS.length===0){toast('⚠️ Sem dados.','e');return;}
+  let csv='Horário,Local,Qt. Bandidos,Facção,Guarnição,Data\n';
+  REGS.forEach(r=>csv+=`${r.h},${r.l},${r.q},${r.f},${r.g},${r.dt}\n`);
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='registo_acoes.csv';a.click();
+  toast('📥 CSV exportado!','s');
+}
+
+// ── PRINT TABELA ──
+function printTabela(){
+  const selDate=document.getElementById('hist-date').value||todayStr();
+  const rows=REGS.filter(r=>r.dt===selDate);
+  if(rows.length===0){toast('⚠️ Sem registos para imprimir.','e');return;}
+  const now=new Date().toLocaleString('pt-PT');
+  const trs=rows.map((r,i)=>`<tr style="background:${i%2===0?'rgba(124,58,237,.08)':'transparent'}">
+    <td style="font-weight:bold;color:#9d5cf6;">${r.h}</td>
+    <td>${r.l}</td>
+    <td style="text-align:center;">${r.q}</td>
+    <td>${r.f}</td>
+    <td>${r.g}</td>
+  </tr>`).join('');
+
+  // Remove overlay anterior se existir
+  const old=document.getElementById('print-overlay');
+  if(old)old.remove();
+
+  const ov=document.createElement('div');
+  ov.id='print-overlay';
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#0a0a12;overflow-y:auto;padding:32px;';
+  ov.innerHTML=`
+    <div style="max-width:860px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+        <div>
+          <div style="font-family:monospace;font-size:22px;font-weight:900;letter-spacing:3px;">
+            <span style="color:#fff">WOLF</span><span style="color:#9d5cf6">SIDE</span><span style="color:#dc2626">RP</span>
+            <span style="color:#9d5cf6;font-size:14px;margin-left:8px;">MDT</span>
+          </div>
+          <div style="color:#6b7280;font-size:11px;letter-spacing:2px;margin-top:4px;">REGISTO DE AÇÕES — ${selDate}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="color:#6b7280;font-size:11px;">${now}</div>
+          <div style="color:#9d5cf6;font-size:12px;margin-top:2px;">${rows.length} registo(s)</div>
+          <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
+            <button onclick="window.print()" style="background:#7c3aed;color:#fff;border:none;padding:7px 16px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:bold;">🖨️ Imprimir / Guardar PDF</button>
+            <button onclick="document.getElementById('print-overlay').remove()" style="background:#1e1e2e;color:#e2e8f0;border:1px solid #333;padding:7px 16px;border-radius:7px;cursor:pointer;font-size:13px;">✖ Fechar</button>
+          </div>
+        </div>
+      </div>
+      <hr style="border:none;border-top:2px solid #7c3aed;margin-bottom:20px;">
+      <table style="width:100%;border-collapse:collapse;color:#e2e8f0;font-family:sans-serif;">
+        <thead>
+          <tr style="background:#3b0764;">
+            <th style="padding:11px 14px;text-align:left;font-size:11px;letter-spacing:2px;color:#c4b5fd;">HORÁRIO</th>
+            <th style="padding:11px 14px;text-align:left;font-size:11px;letter-spacing:2px;color:#c4b5fd;">LOCAL</th>
+            <th style="padding:11px 14px;text-align:center;font-size:11px;letter-spacing:2px;color:#c4b5fd;">QT. BANDIDOS</th>
+            <th style="padding:11px 14px;text-align:left;font-size:11px;letter-spacing:2px;color:#c4b5fd;">FACÇÃO</th>
+            <th style="padding:11px 14px;text-align:left;font-size:11px;letter-spacing:2px;color:#c4b5fd;">GUARNIÇÃO</th>
+          </tr>
+        </thead>
+        <tbody style="font-size:14px;">${trs}</tbody>
+      </table>
+      <div style="margin-top:16px;font-size:10px;color:#4b5563;text-align:right;letter-spacing:1px;">WolfSideRP MDT v5.0 — gerado em ${now}</div>
+    </div>`;
+  document.body.appendChild(ov);
+  toast('📋 Tabela aberta — clica "Imprimir / Guardar PDF"','s');
+}
+
+// ════════════════════════════════════════
+// STATS & MAPA
+// ════════════════════════════════════════
+function updateStats(){
+  const today=todayStr();
+  const tod=REGS.filter(r=>r.dt===today);
+  document.getElementById('s-acoes').textContent=tod.length;
+  document.getElementById('s-band').textContent=tod.reduce((s,r)=>s+(parseInt(r.q)||0),0);
+  document.getElementById('s-total').textContent=REGS.length;
+}
+function updateMapa(){
+  const today=todayStr();
+  const tod=REGS.filter(r=>r.dt===today);
+  const tb=document.getElementById('mapa-tbody');
+  if(!tod.length){tb.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:18px;">Sem ações registadas hoje.</td></tr>';return;}
+  tb.innerHTML=tod.map(r=>`<tr><td>${r.l}</td><td style="text-align:center">${r.q}</td><td>${r.f}</td></tr>`).join('');
+}
+
+// ════════════════════════════════════════
+// HIERARQUIA
+// ════════════════════════════════════════
+const HIER=[
+  'Comandante Geral','Sub-Comandante','Coronel','Tenente-Coronel',
+  'Major','Capitão','1.º Tenente','2.º Tenente','Aspirante',
+  'Sub-Tenente','1.º Sargento','2.º Sargento','3.º Sargento',
+  'Cabo','Soldado','Aluno'
+];
+function renderHier(){
+  document.getElementById('hier-tbody').innerHTML=HIER.map(r=>`<tr><td>${r}</td><td>${r}</td><td>${r}</td></tr>`).join('');
+}
+
+// ════════════════════════════════════════
+// AVISOS
+// ════════════════════════════════════════
+function loadAvisos(){
+  const s=lsGet('wsrp_aviso',"");
+  if(s)document.getElementById('aviso-c').textContent=s;
+  const ts=lsGet('wsrp_aviso_ts',"");
+  if(ts)document.getElementById('aviso-ts').textContent='Última atualização: '+ts;
+  if(CU?.role==='admin'){
+    document.getElementById('aviso-area').innerHTML=`<button class="btn bp" onclick="toggleAviso()">✏️ Editar</button>`;
+  }
+}
+function toggleAviso(){
+  const c=document.getElementById('aviso-c'),e=document.getElementById('aviso-e');
+  if(e.style.display==='none'||!e.style.display){
+    e.value=c.textContent;e.style.display='block';c.style.display='none';
+    document.getElementById('aviso-area').innerHTML=`<button class="btn bp" onclick="saveAvisoInline()">💾 Guardar</button>&nbsp;<button class="btn bo" onclick="cancelAviso()">Cancelar</button>`;
+  }
+}
+function saveAvisoInline(){
+  const txt=document.getElementById('aviso-e').value;
+  document.getElementById('aviso-c').textContent=txt;
+  document.getElementById('aviso-e').style.display='none';
+  document.getElementById('aviso-c').style.display='block';
+  const now=new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+  fbAviso.set({txt,ts:'Última atualização: '+now});
+  document.getElementById('aviso-ts').textContent='Última atualização: '+now;
+  document.getElementById('aviso-area').innerHTML=`<button class="btn bp" onclick="toggleAviso()">✏️ Editar</button>`;
+  toast('✅ Avisos guardados para todos!','s');
+}
+function cancelAviso(){
+  document.getElementById('aviso-e').style.display='none';
+  document.getElementById('aviso-c').style.display='block';
+  document.getElementById('aviso-area').innerHTML=`<button class="btn bp" onclick="toggleAviso()">✏️ Editar</button>`;
+}
+function saveAvisoAdmin(){
+  const txt=document.getElementById('av-ta').value;
+  const now=new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+  fbAviso.set({txt,ts:'Última atualização: '+now});
+  document.getElementById('aviso-c').textContent=txt;
+  toast('✅ Avisos guardados para todos!','s');
+}
+
+// ════════════════════════════════════════
+// ALERTAS — Firebase
+// ════════════════════════════════════════
+let ALERTS=[];
+fbAlerts.on('value',snap=>{ALERTS=snap.val()||[];renderAlerts&&renderAlerts();});
+function saveAlerts(){fbAlerts.set(ALERTS);}
+
+function addAlerta(){
+  const msg=prompt('Mensagem do alerta urgente:');
+  if(!msg)return;
+  const a={id:Date.now(),msg,time:new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}),dt:todayStr()};
+  ALERTS.unshift(a);
+  saveAlerts();
+  renderAlertas();
+  renderAlertDash();
+  toast('🚨 Alerta enviado!','s');
+}
+function delAlerta(id){
+  ALERTS=ALERTS.filter(a=>a.id!==id);
+  saveAlerts();renderAlertas();renderAlertDash();
+}
+function renderAlertas(){
+  const el=document.getElementById('alertas-list');
+  const emp=document.getElementById('alertas-empty');
+  if(!ALERTS.length){el.innerHTML='';emp.style.display='block';return;}
+  emp.style.display='none';
+  el.innerHTML=ALERTS.map(a=>`<div class="alert-banner">
+    <span class="ab-icon">🚨</span>
+    <div class="ab-txt">${a.msg}</div>
+    <div class="ab-time">${a.dt} ${a.time}</div>
+    ${CU?.role==='admin'?`<span class="ab-close" onclick="delAlerta(${a.id})">✕</span>`:''}
+  </div>`).join('');
+}
+function renderAlertDash(){
+  const el=document.getElementById('alert-dash');
+  const active=ALERTS.filter(a=>a.dt===todayStr());
+  if(!active.length){el.innerHTML='';return;}
+  el.innerHTML=active.map(a=>`<div class="alert-banner"><span class="ab-icon">🚨</span><div class="ab-txt">${a.msg}</div><div class="ab-time">${a.time}</div></div>`).join('');
+}
+
+// ════════════════════════════════════════
+// NOTAS RÁPIDAS
+// ════════════════════════════════════════
+let NOTAS=JSON.parse(lsGet('wsrp_notas','[]'));
+function saveNotas(){lsSet('wsrp_notas',JSON.stringify(NOTAS));}
+function addNota(){
+  const txt=document.getElementById('nota-txt').value.trim();
+  if(!txt){toast('⚠️ Escreve alguma coisa!','e');return;}
+  NOTAS.unshift({id:Date.now(),txt,dt:todayStr(),time:new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})});
+  saveNotas();
+  document.getElementById('nota-txt').value='';
+  renderNotas();
+  toast('📌 Nota guardada!','s');
+}
+function delNota(id){
+  NOTAS=NOTAS.filter(n=>n.id!==id);
+  saveNotas();renderNotas();
+}
+function renderNotas(){
+  const el=document.getElementById('notas-list');
+  const emp=document.getElementById('notas-empty');
+  if(!NOTAS.length){el.innerHTML='';emp.style.display='block';return;}
+  emp.style.display='none';
+  el.innerHTML=NOTAS.map(n=>`<div class="note-card">
+    <div class="nd">📅 ${n.dt} às ${n.time}</div>
+    <div class="nt">${n.txt}</div>
+    <span class="note-del" onclick="delNota(${n.id})">✕</span>
+  </div>`).join('');
+}
+
+// ════════════════════════════════════════
+// ESTATÍSTICAS
+// ════════════════════════════════════════
+function renderStats(){
+  // Por data
+  const byDate={};
+  REGS.forEach(r=>{byDate[r.dt]=(byDate[r.dt]||0)+1;});
+  const dates=Object.entries(byDate).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const maxD=Math.max(...dates.map(x=>x[1]),1);
+  document.getElementById('chart-dates').innerHTML=dates.length?dates.map(([d,v])=>
+    `<div class="cbar-row"><div class="cbar-label">${d}</div><div class="cbar-track"><div class="cbar-fill" style="width:${v/maxD*100}%">${v}</div></div><div class="cbar-val">${v}</div></div>`
+  ).join(''):'<p style="color:var(--muted);font-size:.85rem;">Sem dados.</p>';
+
+  // Por facção
+  const byFac={};
+  REGS.forEach(r=>{if(r.f)byFac[r.f]=(byFac[r.f]||0)+1;});
+  const facs=Object.entries(byFac).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const maxF=Math.max(...facs.map(x=>x[1]),1);
+  document.getElementById('chart-facs').innerHTML=facs.length?facs.map(([f,v])=>
+    `<div class="cbar-row"><div class="cbar-label">${f}</div><div class="cbar-track"><div class="cbar-fill" style="width:${v/maxF*100}%;background:linear-gradient(90deg,#dc2626,#f87171)">${v}</div></div><div class="cbar-val">${v}</div></div>`
+  ).join(''):'<p style="color:var(--muted);font-size:.85rem;">Sem dados.</p>';
+
+  // Por local
+  const byLoc={};
+  REGS.forEach(r=>{if(r.l)byLoc[r.l]=(byLoc[r.l]||0)+1;});
+  const locs=Object.entries(byLoc).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const maxL=Math.max(...locs.map(x=>x[1]),1);
+  document.getElementById('chart-locais').innerHTML=locs.length?locs.map(([l,v])=>
+    `<div class="cbar-row"><div class="cbar-label">${l}</div><div class="cbar-track"><div class="cbar-fill" style="width:${v/maxL*100}%;background:linear-gradient(90deg,#16a34a,#4ade80)">${v}</div></div><div class="cbar-val">${v}</div></div>`
+  ).join(''):'<p style="color:var(--muted);font-size:.85rem;">Sem dados.</p>';
+
+  // Por guarnição
+  const byG={};
+  REGS.forEach(r=>{(r.g||'—').split('+').forEach(g=>{byG[g]=(byG[g]||0)+1;});});
+  const grs=Object.entries(byG).sort((a,b)=>b[1]-a[1]);
+  const maxG=Math.max(...grs.map(x=>x[1]),1);
+  document.getElementById('chart-guar').innerHTML=grs.length?grs.map(([g,v])=>
+    `<div class="cbar-row"><div class="cbar-label">${g}</div><div class="cbar-track"><div class="cbar-fill" style="width:${v/maxG*100}%;background:linear-gradient(90deg,#2563eb,#60a5fa)">${v}</div></div><div class="cbar-val">${v}</div></div>`
+  ).join(''):'<p style="color:var(--muted);font-size:.85rem;">Sem dados.</p>';
+}
+
+// ════════════════════════════════════════
+// CONFIRM MODAL
+// ════════════════════════════════════════
+// ════════════════════════════════════════
+// CONFIRM MODAL — bulletproof
+// ════════════════════════════════════════
+(function(){
+  let _cb=null;
+  window.showCM=function(msg,cb){
+    _cb=cb;
+    document.getElementById('cmsg').textContent=msg;
+    document.getElementById('cmodal').style.display='flex';
+  };
+  window.closeCM=function(){
+    document.getElementById('cmodal').style.display='none';
+    _cb=null;
+  };
+  document.addEventListener('DOMContentLoaded',function(){
+    document.getElementById('cyes').addEventListener('click',function(){
+      const fn=_cb;
+      closeCM();
+      if(typeof fn==='function')fn();
+    });
+    document.getElementById('cno').addEventListener('click',closeCM);
+    document.getElementById('cmodal').addEventListener('click',function(e){
+      if(e.target===this)closeCM();
+    });
+  });
+})();
+
+// ════════════════════════════════════════
+// ADMIN PANEL
+// ════════════════════════════════════════
+function openAdmin(){
+  document.getElementById('amodal').classList.add('open');
+  renderOnlineList();renderBList();
+  fbAviso.once('value').then(snap=>{const d=snap.val();if(d&&d.txt)document.getElementById('av-ta').value=d.txt;});
+}
+function closeAdmin(){document.getElementById('amodal').classList.remove('open');}
+function aTab(id,el){
+  document.querySelectorAll('[id^="as-"]').forEach(s=>s.style.display='none');
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('as-'+id).style.display='block';
+  el.classList.add('active');
+  if(id==='online')renderOnlineList();
+}
+function renderUList(){
+  const ul=document.getElementById('ulist');
+  if(!USERS.length){ul.innerHTML='<p style="color:var(--muted)">Nenhum utilizador.</p>';return;}
+  ul.innerHTML=USERS.map(u=>{
+    const bn=BANNED.includes(u.email);
+    const bc=u.role==='admin'?'ba':u.role==='staff'?'bs2':'bg2';
+    return `<div class="uli ${bn?'':''}">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <div class="av" style="width:28px;height:28px;font-size:.72rem;">${(u.name||'?')[0].toUpperCase()}</div>
+        <div><div style="font-weight:700;font-size:.85rem;">${u.name}</div><div style="font-size:.7rem;color:var(--muted)">${u.email}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <span class="bdg ${bc}">${u.role}</span>
+        ${bn?`<button class="btn bg" style="padding:4px 9px;font-size:.7rem" onclick="unban('${u.email}')">✅ Desbanir</button>`:`<button class="btn bd" style="padding:4px 9px;font-size:.7rem" onclick="banU('${u.email}')">🚫 Banir</button>`}
+        <select onchange="chRole('${u.id}',this.value)" style="background:var(--card);border:1px solid var(--bdr);border-radius:5px;padding:3px 7px;color:var(--txt);font-size:.72rem;">
+          <option value="guest" ${u.role==='guest'?'selected':''}>Convidado</option>
+          <option value="suporte" ${u.role==='suporte'?'selected':''}>Suporte</option>
+          <option value="staff" ${u.role==='staff'?'selected':''}>Staff</option>
+          <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+          <option value="dono" ${u.role==='dono'?'selected':''} ${CU?.role!=='dono'?'disabled':''}>👑 Dono</option>
+        </select>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderBList(){
+  const bl=document.getElementById('blist');
+  if(!BANNED.length){bl.innerHTML='<p style="color:var(--muted)">Sem utilizadores banidos.</p>';return;}
+  bl.innerHTML=BANNED.map(e=>`<div class="uli">
+    <div><div style="font-size:.85rem">${e}</div><span class="bdg bban">BANIDO</span></div>
+    <button class="btn bg" style="padding:4px 9px;font-size:.72rem" onclick="unban('${e}')">✅ Desbanir</button>
+  </div>`).join('');
+}
+function banU(e){
+  if(e===OWNER_EMAIL){toast('❌ Não podes banir o dono!','e');return;}
+  if(!BANNED.includes(e))BANNED.push(e);
+  saveB();renderUList();renderBList();toast('🚫 Utilizador banido.','i');
+}
+function unban(e){BANNED=BANNED.filter(x=>x!==e);saveB();renderUList();renderBList();toast('✅ Desbanido.','s');}
+function chRole(id,role){const u=USERS.find(x=>x.id===id);if(u){u.role=role;saveU();}toast('✅ Role atualizado.','s');}
+function createUser(){
+  const n=document.getElementById('nu-n').value.trim();
+  const e=document.getElementById('nu-e').value.trim();
+  const p=document.getElementById('nu-p').value;
+  const r=document.getElementById('nu-r').value;
+  if(!n||!e||!p){toast('⚠️ Preenche todos os campos.','e');return;}
+  if(USERS.find(u=>u.email.toLowerCase()===e.toLowerCase())){toast('❌ Email já existe.','e');return;}
+  USERS.push({id:'u'+Date.now(),name:n,email:e,pass:p,role:r});
+  saveU();renderUList();
+  document.getElementById('nu-n').value='';
+  document.getElementById('nu-e').value='';
+  document.getElementById('nu-p').value='';
+  toast('✅ Conta criada!','s');
+}
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function cpTxt(t){navigator.clipboard.writeText(t).then(()=>toast('📋 Copiado: '+t,'s')).catch(()=>{});}
+function toast(msg,type='i'){
+  const tc=document.getElementById('tcon');
+  const t=document.createElement('div');
+  t.className='toast t'+type;t.textContent=msg;
+  tc.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(18px)';t.style.transition='.3s';setTimeout(()=>t.remove(),300);},3000);
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+function initAll(){
+  buildAcoes();
+  renderHier();
+  renderRegisto();
+  updateStats();
+  updateMapa();
+  loadAvisos();
+  renderAlertDash();
+  renderNotas();
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeCM();closeAdmin();}
+});
+document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// ════════════════════════════════════════
+// ONLINE USERS — Firebase em tempo real
+// ════════════════════════════════════════
+let _onlineData={};
+fbOnline.on('value',snap=>{
+  _onlineData=snap.val()||{};
+  // Atualizar contador na sidebar se existir
+  const count=Object.keys(_onlineData).length;
+  const badge=document.getElementById('online-count');
+  if(badge)badge.textContent=count;
+  // Re-render se o painel estiver visível
+  const panel=document.getElementById('online-list');
+  if(panel&&document.getElementById('as-online').style.display!=='none'){
+    renderOnlineList();
+  }
+});
+
+function renderOnlineList(){
+  const panel=document.getElementById('online-list');
+  if(!panel)return;
+  const entries=Object.entries(_onlineData);
+  if(entries.length===0){
+    panel.innerHTML='<div style="color:var(--muted);font-size:.85rem;text-align:center;padding:20px;">Nenhum utilizador online de momento.</div>';
+    return;
+  }
+  const isDiretor=CU&&CU.role==='diretor';
+  panel.innerHTML=entries.map(function([id,u]){
+    const since=u.since?new Date(u.since).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):'--:--';
+    const roleColor=u.role==='diretor'?'#f59e0b':u.role==='admin'?'#9d5cf6':u.role==='suporte'?'#22c55e':'#6b7280';
+    const roleLabel=u.role==='diretor'?'👑 DIRETOR':u.role==='admin'?'⚙️ ADMIN':u.role==='suporte'?'🛡️ SUPORTE':'STAFF';
+    const isMe=CU&&id===CU.id;
+    const manageBtns=isDiretor&&!isMe?`
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+        <select onchange="changeOnlineRole('`+id+`',this.value)" style="background:#1e1e2e;border:1px solid var(--bdr);color:var(--txt);border-radius:6px;padding:4px 8px;font-size:.75rem;cursor:pointer;flex:1;">
+          <option value="suporte" `+(u.role==='suporte'?'selected':'')+`>🛡️ Suporte</option>
+          <option value="admin" `+(u.role==='admin'?'selected':'')+`>⚙️ Admin</option>
+        </select>
+        <button onclick="kickOnline('`+id+`','`+(u.name||'Agente')+`')" style="background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:#ef4444;border-radius:6px;padding:4px 10px;font-size:.75rem;cursor:pointer;">🚪 Kick</button>
+      </div>`:'';
+    return '<div style="background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.15);border-radius:10px;padding:12px 16px;">'
+      +'<div style="display:flex;align-items:center;gap:10px;">'
+      +'<div style="width:36px;height:36px;border-radius:50%;background:rgba(124,58,237,.2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#9d5cf6;flex-shrink:0;">'+(u.name?u.name[0].toUpperCase():'?')+'</div>'
+      +'<div style="flex:1;">'
+      +'<div style="font-weight:700;font-size:.95rem;">'+(u.name||'Agente')+(isMe?' <span style="color:var(--muted);font-size:.7rem;">(tu)</span>':'')+'</div>'
+      +'<div style="font-size:.72rem;color:var(--muted);">Online desde '+since+'</div>'
+      +'</div>'
+      +'<span style="background:'+roleColor+'22;color:'+roleColor+';border:1px solid '+roleColor+'44;padding:3px 10px;border-radius:6px;font-size:.72rem;font-weight:700;letter-spacing:1px;">'+roleLabel+'</span>'
+      +'<div style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;flex-shrink:0;"></div>'
+      +'</div>'
+      +manageBtns
+      +'</div>';
+  }).join('');
+}
+
+function changeOnlineRole(id,newRole){
+  fbOnline.child(id).update({role:newRole});
+  // Guardar no Firebase para persistir
+  fbUsers.child('roles').child(id).set(newRole);
+  toast('✅ Cargo alterado!','s');
+}
+
+function kickOnline(id,name){
+  fbOnline.child(id).remove();
+  // Enviar sinal de kick
+  fbUsers.child('kicks').child(id).set(Date.now());
+  toast(`🚪 ${name} foi removido!`,'i');
+}
+document.getElementById('lemail').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lpass').focus();});
+</script>
+</body>
+</html>
